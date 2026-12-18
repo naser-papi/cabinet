@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "SamadKhan Cabinet",
+    "description": "Kitchen cabinets and wardrobes, drawn in 3D, built in our Tehran workshop, and installed on the week we promise. SAKA."
+  },
+  "nav": {
+    "work": "Work",
+    "styles": "Styles",
+    "process": "Process",
+    "journal": "Notes",
+    "about": "Workshop",
+    "contact": "Contact",
+    "order": "Start a commission",
+    "menu": "Menu",
+    "close": "Close",
+    "home": "Home",
+    "call": "Call"
+  },
+  "hero": {
+    "primary": "See the work",
+    "secondary": "Start a commission"
+  },
+  "sections": {
+    "styles": "Styles",
+    "stylesLede": "From flat modern doors to membrane profiles and wardrobes. We choose after we have seen the light and the plan.",
+    "work": "Recent work",
+    "workLede": "Each kitchen follows how that home cooks and how the light falls, not a catalogue plan.",
+    "allWork": "All work",
+    "process": "From visit to install",
+    "processLede": "Four steps. We do not cut a sheet before the drawing is approved.",
+    "journal": "From the workshop",
+    "journalLede": "Notes that usually matter when you are choosing a finish or a delivery week.",
+    "allJournal": "All notes",
+    "faq": "Common questions",
+    "notes": "From clients",
+    "read": "Read"
+  },
+  "gallery": {
+    "title": "Work",
+    "lede": "Kitchens and wardrobes, by style.",
+    "all": "All",
+    "empty": "Nothing in this style yet.",
+    "materials": "Materials",
+    "neighborhood": "Neighborhood",
+    "year": "Year",
+    "related": "Related work",
+    "orderThis": "Request something like this"
+  },
+  "stylesPage": {
+    "title": "Styles and finishes",
+    "lede": "A style name does not decide price or durability. Daylight, steam from the hob, and how often a hand touches the door do.",
+    "suited": "When it fits",
+    "watch": "Watch for this"
+  },
+  "journalPage": {
+    "title": "Notes",
+    "lede": "Before you choose a finish, and before the install week is fixed."
+  },
+  "order": {
+    "title": "Start a commission",
+    "lede": "This form is not a confirmed order. After you send it, we call to arrange a measure and we put the price in writing.",
+    "name": "Name",
+    "phone": "Mobile",
+    "city": "Neighborhood or city",
+    "space": "Space",
+    "style": "Style",
+    "material": "Finish",
+    "size": "Approximate run",
+    "timeline": "Timing",
+    "island": "Includes an island",
+    "tallUnits": "Cabinets to the ceiling",
+    "stoneTop": "Stone worktop",
+    "notes": "Notes",
+    "notesPlaceholder": "Fridge position, a color you want, or something you want to avoid.",
+    "submit": "Send the request",
+    "pending": "Sending",
+    "successTitle": "Request received",
+    "successBody": "Keep the reference. We will call this number to arrange the visit.",
+    "whatsapp": "Send on WhatsApp",
+    "another": "Another request",
+    "unavailable": "The order desk is not connected. Please call the workshop.",
+    "invalid": "Please complete this field."
+  },
+  "options": {
+    "space": {
+      "kitchen": "Kitchen",
+      "wardrobe": "Wardrobe",
+      "both": "Both",
+      "other": "Something else"
+    },
+    "style": {
+      "modern": "Modern",
+      "neoclassic": "Neoclassic",
+      "classic": "Classic",
+      "highgloss": "High-gloss",
+      "membrane": "Membrane",
+      "wardrobe": "Wardrobe",
+      "unsure": "Not sure yet"
+    },
+    "material": {
+      "highgloss": "High-gloss",
+      "supermatt": "Supermatt",
+      "membrane": "Membrane",
+      "veneer": "Wood veneer",
+      "melamine": "Melamine",
+      "unsure": "Not sure"
+    },
+    "size": {
+      "small": "Under 4 m",
+      "medium": "4 to 8 m",
+      "large": "Over 8 m",
+      "unknown": "Not sure yet"
+    },
+    "timeline": {
+      "soon": "As soon as you can",
+      "month": "About a month",
+      "flexible": "No rush"
+    },
+    "status": {
+      "new": "New",
+      "called": "Called",
+      "measuring": "Site visit",
+      "done": "Closed"
+    }
+  },
+  "contact": {
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "hours": "Workshop hours",
+    "instagram": "Instagram",
+    "visit": "Visits are by appointment."
+  },
+  "footer": {
+    "rights": "All rights reserved, SamadKhan Cabinet.",
+    "photos": "Sample photographs",
+    "studio": "Order desk"
+  },
+  "studio": {
+    "title": "Order desk",
+    "lede": "For the workshop only. Requests sent from the site land here.",
+    "password": "Password",
+    "enter": "Enter",
+    "wrong": "That password is not right.",
+    "missing": "The admin password is not set. Add ADMIN_PASSWORD to the environment.",
+    "logout": "Log out",
+    "empty": "No requests yet.",
+    "reference": "Reference",
+    "when": "When",
+    "person": "Client",
+    "brief": "Brief",
+    "save": "Save status"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "language": "Language"
+  }
+}

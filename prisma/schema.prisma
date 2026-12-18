@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CabinetOrder {
+  id        String   @id @default(cuid())
+  reference String   @unique
+  createdAt DateTime @default(now())
+  locale    String
+  name      String
+  phone     String
+  city      String
+  space     String
+  style     String
+  material  String
+  size      String
+  timeline  String
+  island    Boolean  @default(false)
+  tallUnits Boolean  @default(false)
+  stoneTop  Boolean  @default(false)
+  notes     String   @default("")
+  status    String   @default("new")
+
+  @@index([createdAt])
+}

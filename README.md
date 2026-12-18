@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# کابینت صمدخان (SAKA)
 
-## Getting Started
+A mobile-first site for a Tehran cabinet workshop. Persian is the default. English lives beside it. Long copy is Markdown. Orders are saved in PostgreSQL.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
+npm run db:push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). `/` redirects to `/fa`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Orders use the Postgres already installed on this machine: user `postgres`, port **5433**, database `saka`. Put that connection string in `.env` (see `.env.example`). Port 5432 is a different local server and does not use this password.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env` if you do not have one. The order desk password is `ADMIN_PASSWORD` (the example value is `change-me`).
 
-## Learn More
+## Languages
 
-To learn more about Next.js, take a look at the following resources:
+UI labels live in `messages/fa.json` and `messages/en.json`. Pages, styles, projects, notes, and the journal live in `content/fa` and `content/en` as Markdown with the same slugs. The language switch keeps the page you are on. Persian sets `dir="rtl"`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To add a project, create the same slug in both locales, for example `content/fa/projects/my-kitchen.md` and `content/en/projects/my-kitchen.md`, and point `cover` at a file in `public/images`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Replace the photographs
 
-## Deploy on Vercel
+Photos are Unsplash stand-ins. Replace the file and keep the name. The site reads the path, not the picture itself.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| File | Used for |
+| --- | --- |
+| `public/images/hero.jpg` | Home hero |
+| `public/images/workshop.jpg` | About |
+| `public/images/styles/*.jpg` | Style pages |
+| `public/images/projects/*.jpg` | Gallery |
+| `public/images/journal/*.jpg` | Notes |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Phone, address, and hours are in `content/fa/site.md` and `content/en/site.md`. The sample numbers are placeholders.
+
+## Orders
+
+`/fa/order` writes a `CabinetOrder` row and shows a reference like `SAKA-7K2Q`. `/fa/studio` lists them after the admin password. It is not linked in the main menu.

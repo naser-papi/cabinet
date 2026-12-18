@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: saka
+      POSTGRES_PASSWORD: saka
+      POSTGRES_DB: saka
+    ports:
+      - "5434:5432"
+    volumes:
+      - saka_pg:/var/lib/postgresql/data
+
+volumes:
+  saka_pg:

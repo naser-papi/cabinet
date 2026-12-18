@@ -1,0 +1,116 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-cabinet
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/naser-papi/cabinet
+  NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build?schema=public
+        run: npx prisma validate && npm run db:generate
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - name: Require a public production URL
+        run: |
+          case "$NEXT_PUBLIC_SITE_URL" in
+            https://*) ;;
+            *) echo "Set the NEXT_PUBLIC_SITE_URL repository variable to an https URL." >&2; exit 1 ;;
+          esac
+          case "$NEXT_PUBLIC_SITE_URL" in
+            *localhost*|*127.0.0.1*) echo "Refusing a local URL for the production build." >&2; exit 1 ;;
+          esac
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          target: runner
+          push: true
+          tags: |
+            ghcr.io/naser-papi/cabinet:${{ github.sha }}
+            ghcr.io/naser-papi/cabinet:latest
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+          cache-from: type=gha,scope=cabinet-runner
+          cache-to: type=gha,scope=cabinet-runner,mode=max
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: |
+            ghcr.io/naser-papi/cabinet:${{ github.sha }}-migrate
+            ghcr.io/naser-papi/cabinet:latest-migrate
+          cache-from: type=gha,scope=cabinet-migrator
+          cache-to: type=gha,scope=cabinet-migrator,mode=max
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check the VPS host key
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
+        run: |
+          test -n "$VPS_HOST"
+          test -n "$VPS_PORT"
+          test -n "$VPS_SSH_KEY"
+          test -n "$VPS_HOST_FINGERPRINT"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$VPS_PORT" -T 10 "$VPS_HOST" > /tmp/scanned
+          if ! ssh-keygen -lf /tmp/scanned | grep -F "$VPS_HOST_FINGERPRINT" >/dev/null; then
+            echo "The scanned host key does not match VPS_HOST_FINGERPRINT." >&2
+            exit 1
+          fi
+          cat /tmp/scanned >> ~/.ssh/known_hosts
+      - name: Deploy the commit image
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          ssh -p "$VPS_PORT" -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" "mkdir -p /srv/apps/cabinet"
+          scp -P "$VPS_PORT" -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
+            docker-compose.prod.yml scripts/vps-deploy.sh scripts/vps-rollback.sh \
+            "$VPS_USER@$VPS_HOST:/srv/apps/cabinet/"
+          ssh -p "$VPS_PORT" -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" \
+            "chmod 755 /srv/apps/cabinet/vps-deploy.sh /srv/apps/cabinet/vps-rollback.sh && /srv/apps/cabinet/vps-deploy.sh '${{ github.sha }}'"

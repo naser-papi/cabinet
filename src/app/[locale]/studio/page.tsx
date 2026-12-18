@@ -9,6 +9,8 @@ import { getDictionary, isLocale } from "@/lib/i18n";
 import { statuses } from "@/lib/order-schema";
 import { isStudioAuthed, studioPassword } from "@/lib/studio";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function StudioPage({

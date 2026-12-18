@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingIncludes: {
+    "/*": ["./content/**/*", "./node_modules/.prisma/client/**/*", "./node_modules/@prisma/client/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

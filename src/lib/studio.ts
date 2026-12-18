@@ -3,8 +3,14 @@ import { cookies } from "next/headers";
 
 export const STUDIO_COOKIE = "saka_studio";
 
+const weakPasswords = new Set(["change-me", "password", "admin", "saka", "secret"]);
+
 export function studioPassword() {
-  return process.env.ADMIN_PASSWORD ?? "";
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  if (process.env.NODE_ENV === "production") {
+    if (password.length < 16 || weakPasswords.has(password.toLowerCase())) return "";
+  }
+  return password;
 }
 
 export function signStudio(password: string) {

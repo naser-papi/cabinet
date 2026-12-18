@@ -143,6 +143,7 @@
     "enter": "Enter",
     "wrong": "That password is not right.",
     "missing": "The admin password is not set. Add ADMIN_PASSWORD to the environment.",
+    "limited": "Too many attempts. Try again in a few minutes.",
     "logout": "Log out",
     "empty": "No requests yet.",
     "reference": "Reference",

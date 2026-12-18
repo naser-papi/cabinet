@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getDictionary, isLocale } from "@/lib/i18n";
@@ -16,6 +16,7 @@ import {
   timelines,
   type OrderFormState,
 } from "@/lib/order-schema";
+import { clearLoginFailures, loginLimited, recordLoginFailure } from "@/lib/login-limit";
 import { isStudioAuthed, signStudio, STUDIO_COOKIE, studioPassword } from "@/lib/studio";
 
 function reference() {
@@ -118,7 +119,15 @@ export async function enterStudio(
   const dictionary = getDictionary(locale);
   const password = studioPassword();
   if (!password) return { error: dictionary.studio.missing };
-  if (text(formData, "password") !== password) return { error: dictionary.studio.wrong };
+  const headerStore = await headers();
+  const forwarded = headerStore.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const caller = forwarded || headerStore.get("x-real-ip") || "local";
+  if (loginLimited(caller)) return { error: dictionary.studio.limited };
+  if (text(formData, "password") !== password) {
+    recordLoginFailure(caller);
+    return { error: dictionary.studio.wrong };
+  }
+  clearLoginFailures(caller);
 
   const jar = await cookies();
   jar.set(STUDIO_COOKIE, signStudio(password), {

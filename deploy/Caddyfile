@@ -1,10 +1,10 @@
-# Replace YOUR_DOMAIN with the real host name, then install this site block
+# Install this site block
 # into the existing /etc/caddy/Caddyfile. Do not replace other site blocks.
 #
 # /etc/caddy/Caddyfile is a file. Edit it; do not cd into it:
 #   sudo nano /etc/caddy/Caddyfile
 
-YOUR_DOMAIN {
+cabinet.nabz.online {
 	encode gzip zstd
 
 	header {
@@ -25,6 +25,6 @@ YOUR_DOMAIN {
 # Optional www redirect. Use this instead of the block above when both names
 # should serve the site, and set NEXT_PUBLIC_SITE_URL to the canonical host.
 #
-# www.YOUR_DOMAIN {
-# 	redir https://YOUR_DOMAIN{uri} permanent
+# www.cabinet.nabz.online {
+# 	redir https://cabinet.nabz.online{uri} permanent
 # }

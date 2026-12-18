@@ -17,7 +17,7 @@ GitHub main
        -> restart the cabinet container on 127.0.0.1:3000
        -> GET /api/health
 Caddy on the host terminates HTTPS and proxies to 127.0.0.1:3000.
-PostgreSQL stays in /srv/db and joins the external network saka-network. The site runs from /srv/apps/cabinet. The production database name is cabinet.
+PostgreSQL stays in /srv/db on the existing Docker network backend. The site runs from /srv/apps/cabinet. The production database name is cabinet.
 ```
 
 The application image runs as a non-root user. The migration image is a separate build target and is not the process that serves traffic. Redeploying the site does not recreate the database volume.
@@ -60,7 +60,7 @@ npm run dev
 
 `npm run db:migrate` creates a new migration during development. `npm run db:push` still updates a local database without a migration file. Production never uses `db push`. `npm run db:studio` opens Prisma Studio against the URL in `.env`.
 
-`docker-compose.yml` in the repository root starts an optional local Postgres on port 5434. It is not used on the VPS.
+`docker-compose.dev.yml` starts an optional local Postgres on port 5434. It is not used on the VPS. The root `docker-compose.yml` is the production file copied to `/srv/apps/cabinet`.
 
 ## 5. GitHub Actions secrets and variables
 
@@ -80,7 +80,7 @@ Variable:
 
 | Name | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://YOUR_DOMAIN` with no trailing slash |
+| `NEXT_PUBLIC_SITE_URL` | `https://cabinet.nabz.online` with no trailing slash |
 
 `DATABASE_URL` and `ADMIN_PASSWORD` stay in `/srv/apps/cabinet/.env` on the VPS. The workflow does not receive them and does not print them.
 
@@ -122,7 +122,7 @@ sudo mkdir -p /srv/apps/cabinet
 sudo chown "$USER":"$USER" /srv/apps/cabinet
 ```
 
-`/srv/apps/cabinet` receives only `docker-compose.prod.yml`, the deploy scripts, and `.env`. The workflow copies the compose file and scripts on each deploy. It never writes `.env`. The SSH user must be allowed to write to `/srv/apps/cabinet`.
+`/srv/apps/cabinet` receives only `docker-compose.yml`, the deploy scripts, and `.env`. The workflow copies the compose file and scripts on each deploy. It never writes `.env`. The SSH user must be allowed to write to `/srv/apps/cabinet`.
 
 ## 8. Existing PostgreSQL verification
 
@@ -131,43 +131,22 @@ On the VPS:
 ```bash
 cd /srv/db
 docker compose ps
-docker compose exec POSTGRES_SERVICE_NAME pg_isready
+docker compose exec postgres pg_isready -U cabinetuser -d cabinet
 ```
 
-Replace `POSTGRES_SERVICE_NAME` with the service name under `services:` in `/srv/db/docker-compose.yml`. Confirm the data volume is a named volume you intend to keep. Do not run `docker compose down -v`.
+The Postgres service name is `postgres`. Its data is the bind mount `./postgres` under `/srv/db`, not a named volume. Do not delete that directory, and do not run `docker compose down -v`. Leave the Mongo service in that file as it is.
 
 ## 9. Docker network configuration
 
-On the VPS, create the shared network once:
+Postgres is already attached to the external network `backend`. Do not create `saka-network`, and do not edit `/srv/db/docker-compose.yml` to add another network.
+
+Confirm the network exists:
 
 ```bash
-docker network create saka-network
+docker network inspect backend
 ```
 
-Edit `/srv/db/docker-compose.yml` so the database service joins that network and keeps its current volume, published ports, and credentials. Add the network without removing the service's current networks:
-
-```yaml
-services:
-  POSTGRES_SERVICE_NAME:
-    networks:
-      - default
-      - saka
-
-networks:
-  saka:
-    external: true
-    name: saka-network
-```
-
-Then, from `/srv/db`:
-
-```bash
-docker compose up -d
-```
-
-This recreates the database container on the new network. It does not delete a named volume. Confirm the volume name in `docker volume ls` before and after.
-
-From any later application container, the database host is `POSTGRES_SERVICE_NAME` and the port is `5432`. Do not use `localhost` or the host's published port inside `DATABASE_URL`.
+The application compose file joins that same network. From the application container, the database host is the Compose service name `postgres` and the port is `5432`. The container name `pg` also resolves, but `postgres` is the name to use. Do not use `cabinet`, `localhost`, or the host port `5432` inside `DATABASE_URL`. The name `cabinet` is the application container.
 
 ## 10. Production environment configuration
 
@@ -181,13 +160,13 @@ nano .env
 Use the template in `.env.production.example`:
 
 ```bash
-DATABASE_URL="postgresql://DB_USER:DB_PASSWORD@POSTGRES_SERVICE_NAME:5432/cabinet?schema=public"
+DATABASE_URL="postgresql://cabinetuser:DB_PASSWORD@postgres:5432/cabinet?schema=public"
 ADMIN_PASSWORD="STRONG_RANDOM_PASSWORD"
-NEXT_PUBLIC_SITE_URL="https://YOUR_DOMAIN"
+NEXT_PUBLIC_SITE_URL="https://cabinet.nabz.online"
 NODE_ENV="production"
 ```
 
-`ADMIN_PASSWORD` must be at least 16 characters. The values `change-me`, `password`, `admin`, `saka`, and `secret` are rejected in production, and the order desk will not open.
+`ADMIN_PASSWORD` must be at least 16 characters and must not be the database password. The values `change-me`, `password`, `admin`, `saka`, and `secret` are rejected in production, and the order desk will not open.
 
 `NEXT_PUBLIC_SITE_URL` in this file documents the public origin. The value that is baked into metadata is the GitHub variable of the same name, which must match. Restrict the file:
 
@@ -199,17 +178,10 @@ Create the application database from the existing Postgres project. Use the admi
 
 ```bash
 cd /srv/db
-docker compose exec POSTGRES_SERVICE_NAME psql -U POSTGRES_ADMIN -d postgres -c "CREATE DATABASE cabinet OWNER POSTGRES_ADMIN;"
+docker compose exec postgres psql -U cabinetuser -d postgres -c "SELECT datname FROM pg_database WHERE datname = 'cabinet';"
 ```
 
-Skip `CREATE DATABASE` if `cabinet` already exists. The user in `DATABASE_URL` must be allowed to connect to `cabinet` and to create tables. A dedicated role is preferable when you add one later:
-
-```bash
-docker compose exec POSTGRES_SERVICE_NAME psql -U POSTGRES_ADMIN -d postgres -c "CREATE USER cabinet_app WITH PASSWORD 'CHOOSE_A_PASSWORD';"
-docker compose exec POSTGRES_SERVICE_NAME psql -U POSTGRES_ADMIN -d postgres -c "ALTER DATABASE cabinet OWNER TO cabinet_app;"
-```
-
-Put that user and password in `/srv/apps/cabinet/.env`. Do not reuse the local development password. Keep `/srv/db/.env` unchanged.
+`POSTGRES_DB` in `/srv/db/.env` creates `cabinet` only the first time the data directory is empty. If that query returns one row, the database already exists and the existing user `cabinetuser` can own the app connection. Skip creating another role. Keep `/srv/db/.env` unchanged. Changing `POSTGRES_PASSWORD` in that file does not change the password already stored in the data directory.
 
 ## 11. Prisma migration setup
 
@@ -222,7 +194,7 @@ Existing database that was created earlier with `prisma db push`: do not let the
 ```bash
 cd /srv/apps/cabinet
 export IMAGE_TAG=THE_COMMIT_SHA
-docker compose -f docker-compose.prod.yml --profile tools run --rm --no-deps --entrypoint npx migrate \
+docker compose -f docker-compose.yml --profile tools run --rm --no-deps --entrypoint npx migrate \
   prisma migrate resolve --applied 20261218143000_init
 ```
 
@@ -238,7 +210,7 @@ Before any later migration that could drop or rewrite data, take a backup.
 
 ```bash
 cd /srv/apps/cabinet
-docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.yml ps
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
@@ -252,7 +224,7 @@ On the VPS, Caddy is installed on the host. Open the file:
 sudo nano /etc/caddy/Caddyfile
 ```
 
-Add the site block from `deploy/Caddyfile`, with your domain in place of `YOUR_DOMAIN`. Leave every other site block as it is.
+Add the site block from `deploy/Caddyfile`. Leave every other site block as it is.
 
 ```bash
 sudo caddy validate --config /etc/caddy/Caddyfile
@@ -265,11 +237,11 @@ To serve `www` as well, uncomment the redirect in `deploy/Caddyfile` and keep `N
 
 ## 14. DNS and HTTPS verification
 
-At your DNS host, create an A record from `YOUR_DOMAIN` to the VPS address. After it resolves:
+At your DNS host, create an A record from `cabinet.nabz.online` to the VPS address. After it resolves:
 
 ```bash
-curl -I https://YOUR_DOMAIN/fa
-curl -I https://YOUR_DOMAIN/api/health
+curl -I https://cabinet.nabz.online/fa
+curl -I https://cabinet.nabz.online/api/health
 ```
 
 Caddy requests the certificate on the first HTTPS visit. The health URL should return `200`. The Persian home page should return `200`.
@@ -281,7 +253,7 @@ Push to `main`, or run the Deploy workflow manually from the Actions tab. Each r
 1. Installs dependencies and generates Prisma Client with a dummy database URL.
 2. Runs TypeScript and ESLint. There is no separate automated test suite in this repository.
 3. Builds the commit SHA image and the matching migrate image.
-4. Copies `docker-compose.prod.yml` and the scripts to `/srv/apps/cabinet` without touching `.env`.
+4. Copies `docker-compose.yml` and the scripts to `/srv/apps/cabinet` without touching `.env`.
 5. Pulls those images, runs migrations, restarts the app, and requests `/api/health`.
 
 A failed migration does not restart the running application. A failed health check starts the previous SHA again when one is recorded in `/srv/apps/cabinet/.previous-tag`.
@@ -292,13 +264,13 @@ On the VPS:
 
 ```bash
 curl -fsS http://127.0.0.1:3000/api/health
-docker inspect --format '{{.State.Health.Status}}' "$(docker compose -f /srv/apps/cabinet/docker-compose.prod.yml ps -q cabinet)"
+docker inspect --format '{{.State.Health.Status}}' "$(docker compose -f /srv/apps/cabinet/docker-compose.yml ps -q cabinet)"
 ```
 
 Through Caddy:
 
 ```bash
-curl -fsS https://YOUR_DOMAIN/api/health
+curl -fsS https://cabinet.nabz.online/api/health
 ```
 
 `503` and `{"status":"unavailable"}` mean the process is up and PostgreSQL is not reachable. The body does not include the database URL or a stack trace.
@@ -309,14 +281,14 @@ On the VPS:
 
 ```bash
 cd /srv/apps/cabinet
-docker compose -f docker-compose.prod.yml logs -f --tail 100 cabinet
+docker compose -f docker-compose.yml logs -f --tail 100 cabinet
 ```
 
 Logs rotate at 10 MB, with five files kept. Migration output from the last deploy is in that command's history only for the one-off container. Re-run a status check with:
 
 ```bash
 export IMAGE_TAG="$(cat .current-tag)"
-docker compose -f docker-compose.prod.yml --profile tools run --rm --no-deps --entrypoint npx migrate prisma migrate status
+docker compose -f docker-compose.yml --profile tools run --rm --no-deps --entrypoint npx migrate prisma migrate status
 ```
 
 ## 18. Database connectivity testing
@@ -326,34 +298,34 @@ On the VPS, after a successful deploy:
 ```bash
 cd /srv/apps/cabinet
 export IMAGE_TAG="$(cat .current-tag)"
-docker compose -f docker-compose.prod.yml exec cabinet node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(console.log)"
+docker compose -f docker-compose.yml exec cabinet node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(console.log)"
 ```
 
 To test DNS from the application network without printing the password:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec cabinet getent hosts POSTGRES_SERVICE_NAME
+docker compose -f docker-compose.yml exec cabinet getent hosts postgres
 ```
 
 The standalone image may not include `getent`. The health request above is the check that matters.
 
 ## 19. Database backup and restore
 
-On the VPS, from `/srv/db`. Replace the service name and the database user with the values in that project's compose file and `.env`.
+On the VPS, from `/srv/db`.
 
 Backup:
 
 ```bash
 cd /srv/db
 mkdir -p "$HOME/cabinet-backups"
-docker compose exec -T POSTGRES_SERVICE_NAME pg_dump -U DB_USER -d cabinet -Fc > "$HOME/cabinet-backups/cabinet-$(date +%Y%m%d-%H%M).dump"
+docker compose exec -T postgres pg_dump -U cabinetuser -d cabinet -Fc > "$HOME/cabinet-backups/cabinet-$(date +%Y%m%d-%H%M).dump"
 ```
 
 Restore into the existing `cabinet` database, which overwrites objects in that database:
 
 ```bash
 cd /srv/db
-docker compose exec -T POSTGRES_SERVICE_NAME pg_restore -U DB_USER -d cabinet --clean --if-exists < "$HOME/cabinet-backups/THE_DUMP_FILE.dump"
+docker compose exec -T postgres pg_restore -U cabinetuser -d cabinet --clean --if-exists < "$HOME/cabinet-backups/THE_DUMP_FILE.dump"
 ```
 
 Take a backup before a migration that drops columns or tables. Restoring does not restart Caddy or the Next.js container.
@@ -379,7 +351,7 @@ On the VPS:
 nano /srv/apps/cabinet/.env
 cd /srv/apps/cabinet
 export IMAGE_TAG="$(cat .current-tag)"
-docker compose -f docker-compose.prod.yml up -d --no-deps cabinet
+docker compose -f docker-compose.yml up -d --no-deps cabinet
 ```
 
 Changing `NEXT_PUBLIC_SITE_URL` in GitHub is not enough on its own. That value is compiled into the image, so change the repository variable and push a commit, or re-run the workflow, to rebuild metadata, the sitemap, and robots.txt.
@@ -390,12 +362,12 @@ Changing `DATABASE_URL` or `ADMIN_PASSWORD` needs only the recreate command abov
 
 `cd /etc/caddy/Caddyfile` fails because that path is a file. Use `sudo nano /etc/caddy/Caddyfile`.
 
-`docker compose` says the network `saka-network` is missing. Create it with `docker network create saka-network` and attach the Postgres service, then start Postgres again.
+`docker compose` says the network `backend` is missing. The database project already declares that network as external. Create it only if `docker network ls` does not list it: `docker network create backend`. Then start Postgres again from `/srv/db` with `docker compose up -d`. Do not delete `./postgres`.
 
-`/api/health` returns 503. The app cannot open `DATABASE_URL`. Check the service name, the internal port `5432`, the password, and that the Postgres container is on `saka-network`:
+`/api/health` returns 503. The app cannot open `DATABASE_URL`. The host must be `postgres`, the database name must be `cabinet`, and the password must be the one Postgres was initialized with:
 
 ```bash
-docker network inspect saka-network
+docker network inspect backend
 ```
 
 Migration failed and the site is still the old version. Read the Actions log for the Prisma error. The running container is left in place on purpose.
@@ -418,6 +390,6 @@ Host key mismatch. The workflow stops before SSH. Update `VPS_HOST_FINGERPRINT` 
 - Caddy is the only public entry, on 80 and 443.
 - A recent `pg_dump` exists.
 - The last GitHub Actions run is green.
-- `curl -fsS https://YOUR_DOMAIN/api/health` returns `{"status":"ok"}`.
+- `curl -fsS https://cabinet.nabz.online/api/health` returns `{"status":"ok"}`.
 - `/fa` and `/en` both return 200.
 - The order desk at `/fa/studio` rejects a wrong password and accepts the production password.

@@ -14,7 +14,7 @@ Open [http://localhost:3000](http://localhost:3000). `/` redirects to `/fa`.
 
 Orders use the Postgres already installed on this machine: user `postgres`, port **5433**, database `saka`. Put that connection string in `.env` (see `.env.example`). Port 5432 is a different local server and does not use this password.
 
-Production deployment is described in [DEPLOYMENT.md](DEPLOYMENT.md). The local `docker-compose.yml` only starts a development database. The VPS uses `docker-compose.prod.yml`.
+Production deployment is described in [DEPLOYMENT.md](DEPLOYMENT.md). `docker-compose.dev.yml` starts a local development database. The VPS uses the root `docker-compose.yml`.
 
 Copy `.env.example` to `.env` if you do not have one. The order desk password is `ADMIN_PASSWORD` (the example value is `change-me`).
 

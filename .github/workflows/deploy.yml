@@ -110,7 +110,7 @@ jobs:
         run: |
           ssh -p "$VPS_PORT" -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" "mkdir -p /srv/apps/cabinet"
           scp -P "$VPS_PORT" -i ~/.ssh/id_deploy -o IdentitiesOnly=yes \
-            docker-compose.prod.yml scripts/vps-deploy.sh scripts/vps-rollback.sh \
+            docker-compose.yml scripts/vps-deploy.sh scripts/vps-rollback.sh \
             "$VPS_USER@$VPS_HOST:/srv/apps/cabinet/"
           ssh -p "$VPS_PORT" -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "$VPS_USER@$VPS_HOST" \
             "chmod 755 /srv/apps/cabinet/vps-deploy.sh /srv/apps/cabinet/vps-rollback.sh && /srv/apps/cabinet/vps-deploy.sh '${{ github.sha }}'"

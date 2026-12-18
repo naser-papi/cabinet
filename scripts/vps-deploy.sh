@@ -21,14 +21,14 @@ fi
 
 export IMAGE_TAG="$TAG"
 
-docker compose -f docker-compose.prod.yml --profile tools pull
+docker compose -f docker-compose.yml --profile tools pull
 
-if ! docker compose -f docker-compose.prod.yml --profile tools run --rm --no-deps migrate; then
+if ! docker compose -f docker-compose.yml --profile tools run --rm --no-deps migrate; then
   echo "Migration failed. The running application was left unchanged." >&2
   exit 1
 fi
 
-docker compose -f docker-compose.prod.yml up -d --no-deps --remove-orphans cabinet
+docker compose -f docker-compose.yml up -d --no-deps --remove-orphans cabinet
 
 healthy=0
 for _ in $(seq 1 30); do
@@ -52,9 +52,9 @@ echo "Health check failed for $TAG." >&2
 if [[ -n "$PREVIOUS" ]]; then
   echo "Starting the previous image $PREVIOUS." >&2
   export IMAGE_TAG="$PREVIOUS"
-  docker compose -f docker-compose.prod.yml up -d --no-deps cabinet
+  docker compose -f docker-compose.yml up -d --no-deps cabinet
 else
   echo "No previous image is recorded. Stopping the unhealthy container." >&2
-  docker compose -f docker-compose.prod.yml stop cabinet
+  docker compose -f docker-compose.yml stop cabinet
 fi
 exit 1

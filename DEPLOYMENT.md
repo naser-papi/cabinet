@@ -122,7 +122,7 @@ sudo mkdir -p /srv/apps/cabinet
 sudo chown "$USER":"$USER" /srv/apps/cabinet
 ```
 
-`/srv/apps/cabinet` receives only `docker-compose.yml`, the deploy scripts, and `.env`. The workflow copies the compose file and scripts on each deploy. It never writes `.env`. The SSH user must be allowed to write to `/srv/apps/cabinet`.
+`/srv/apps/cabinet` receives only `docker-compose.yml`, the deploy scripts, and `.env`. The workflow copies the compose file and scripts on each deploy. It does not replace `.env`. The deploy script updates only the `IMAGE_TAG` line in that file, using the commit SHA that GitHub Actions just built. You do not set `IMAGE_TAG` yourself. The SSH user must be allowed to write to `/srv/apps/cabinet`.
 
 ## 8. Existing PostgreSQL verification
 
@@ -193,10 +193,11 @@ Existing database that was created earlier with `prisma db push`: do not let the
 
 ```bash
 cd /srv/apps/cabinet
-export IMAGE_TAG=THE_COMMIT_SHA
 docker compose -f docker-compose.yml --profile tools run --rm --no-deps --entrypoint npx migrate \
   prisma migrate resolve --applied 20261218143000_init
 ```
+
+Run this only after one deploy has written `IMAGE_TAG` into `.env`. A fresh database does not need this command.
 
 Run `migrate resolve` only after you have compared the live columns with `prisma/migrations/20261218143000_init/migration.sql`. If the live table differs, stop and write a forward migration. Do not run `prisma migrate reset` or `prisma db push --accept-data-loss`.
 
@@ -253,7 +254,7 @@ Push to `main`, or run the Deploy workflow manually from the Actions tab. Each r
 1. Installs dependencies and generates Prisma Client with a dummy database URL.
 2. Runs TypeScript and ESLint. There is no separate automated test suite in this repository.
 3. Builds the commit SHA image and the matching migrate image.
-4. Copies `docker-compose.yml` and the scripts to `/srv/apps/cabinet` without touching `.env`.
+4. Copies `docker-compose.yml` and the scripts to `/srv/apps/cabinet`. Secrets in `.env` stay in place. The script records the new commit SHA in the `IMAGE_TAG` line.
 5. Pulls those images, runs migrations, restarts the app, and requests `/api/health`.
 
 A failed migration does not restart the running application. A failed health check starts the previous SHA again when one is recorded in `/srv/apps/cabinet/.previous-tag`.
@@ -287,7 +288,6 @@ docker compose -f docker-compose.yml logs -f --tail 100 cabinet
 Logs rotate at 10 MB, with five files kept. Migration output from the last deploy is in that command's history only for the one-off container. Re-run a status check with:
 
 ```bash
-export IMAGE_TAG="$(cat .current-tag)"
 docker compose -f docker-compose.yml --profile tools run --rm --no-deps --entrypoint npx migrate prisma migrate status
 ```
 
@@ -297,7 +297,6 @@ On the VPS, after a successful deploy:
 
 ```bash
 cd /srv/apps/cabinet
-export IMAGE_TAG="$(cat .current-tag)"
 docker compose -f docker-compose.yml exec cabinet node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(console.log)"
 ```
 
@@ -350,13 +349,12 @@ On the VPS:
 ```bash
 nano /srv/apps/cabinet/.env
 cd /srv/apps/cabinet
-export IMAGE_TAG="$(cat .current-tag)"
 docker compose -f docker-compose.yml up -d --no-deps cabinet
 ```
 
 Changing `NEXT_PUBLIC_SITE_URL` in GitHub is not enough on its own. That value is compiled into the image, so change the repository variable and push a commit, or re-run the workflow, to rebuild metadata, the sitemap, and robots.txt.
 
-Changing `DATABASE_URL` or `ADMIN_PASSWORD` needs only the recreate command above. Do not rebuild the image for those two.
+Changing `DATABASE_URL` or `ADMIN_PASSWORD` needs only the recreate command above. Do not rebuild the image for those two. Leave the `IMAGE_TAG` line in place when you edit the file. The next push replaces that line with the new commit SHA.
 
 ## 22. Troubleshooting
 

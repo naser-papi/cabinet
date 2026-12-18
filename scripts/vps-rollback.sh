@@ -3,12 +3,22 @@ set -euo pipefail
 
 cd /srv/apps/cabinet
 
+if [[ ! -f .env ]]; then
+  echo "Missing /srv/apps/cabinet/.env." >&2
+  exit 1
+fi
+
 if [[ ! -f .previous-tag ]]; then
   echo "No previous image tag is recorded in /srv/apps/cabinet/.previous-tag." >&2
   exit 1
 fi
 
 TAG="$(cat .previous-tag)"
+tmp="$(mktemp)"
+grep -v '^IMAGE_TAG=' .env > "$tmp" || true
+printf 'IMAGE_TAG=%s\n' "$TAG" >> "$tmp"
+mv "$tmp" .env
+chmod 600 .env
 export IMAGE_TAG="$TAG"
 docker compose -f docker-compose.yml up -d --no-deps cabinet
 

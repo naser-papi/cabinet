@@ -4,7 +4,7 @@ set -euo pipefail
 cd /srv/apps/cabinet
 
 if [[ ! -f .env ]]; then
-  echo "Missing /srv/apps/cabinet/.env. Create it on the server. This script will not write it." >&2
+  echo "Missing /srv/apps/cabinet/.env. Create it on the server before deploying." >&2
   exit 1
 fi
 
@@ -19,6 +19,17 @@ if [[ -f .current-tag ]]; then
   PREVIOUS="$(cat .current-tag)"
 fi
 
+remember_image_tag() {
+  local tag="$1"
+  local tmp
+  tmp="$(mktemp)"
+  grep -v '^IMAGE_TAG=' .env > "$tmp" || true
+  printf 'IMAGE_TAG=%s\n' "$tag" >> "$tmp"
+  mv "$tmp" .env
+  chmod 600 .env
+}
+
+remember_image_tag "$TAG"
 export IMAGE_TAG="$TAG"
 
 docker compose -f docker-compose.yml --profile tools pull
@@ -51,6 +62,7 @@ fi
 echo "Health check failed for $TAG." >&2
 if [[ -n "$PREVIOUS" ]]; then
   echo "Starting the previous image $PREVIOUS." >&2
+  remember_image_tag "$PREVIOUS"
   export IMAGE_TAG="$PREVIOUS"
   docker compose -f docker-compose.yml up -d --no-deps cabinet
 else

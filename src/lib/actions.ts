@@ -21,7 +21,7 @@ import { isStudioAuthed, signStudio, STUDIO_COOKIE, studioPassword } from "@/lib
 
 function reference() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let value = "SAKA-";
+  let value = "TAHA-";
   for (let index = 0; index < 4; index += 1) {
     value += alphabet[Math.floor(Math.random() * alphabet.length)];
   }

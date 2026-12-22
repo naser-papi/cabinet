@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { BrandLogo } from "@/components/site/brand-logo";
 import { direction, localize, type Dictionary, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -76,11 +77,9 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
-        <Link href={localize(locale)} className="min-w-0">
-          <span className="block font-display text-sm font-semibold tracking-[0.22em] text-brass">
-            SAKA
-          </span>
-          <span className="block truncate text-base font-semibold">{name}</span>
+        <Link href={localize(locale)} className="flex min-w-0 items-center gap-3">
+          <BrandLogo priority />
+          <span className="truncate text-base font-semibold">{name}</span>
         </Link>
 
         <nav className="hidden items-center gap-5 lg:flex" aria-label={dict.nav.menu}>
@@ -115,7 +114,7 @@ export function Header({
             </SheetTrigger>
             <SheetContent side={direction(locale) === "rtl" ? "right" : "left"} title={dict.nav.menu}>
               <div className="flex items-center justify-between">
-                <p className="font-display text-xs tracking-[0.28em] text-brass">SAKA</p>
+                <BrandLogo />
                 <SheetClose className="rounded-full border border-border px-3 py-1.5 text-sm">
                   {dict.nav.close}
                 </SheetClose>

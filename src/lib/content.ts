@@ -144,7 +144,7 @@ export function getSite(locale: string): SiteDoc {
   const parsed = readFile(safe, "site.md");
   return {
     name: text(parsed.data.name),
-    mark: text(parsed.data.mark, "SAKA"),
+    mark: text(parsed.data.mark, "Taha Decor"),
     phone: text(parsed.data.phone),
     phoneDisplay: text(parsed.data.phoneDisplay),
     whatsapp: text(parsed.data.whatsapp),

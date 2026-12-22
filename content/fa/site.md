@@ -1,13 +1,13 @@
 ---
-name: کابینت صمدخان
-mark: SAKA
+name: طاها دکور
+mark: طاها دکور
 phone: "02100000000"
 phoneDisplay: "۰۲۱-۰۰۰۰۰۰۰۰"
 whatsapp: "989120000000"
-email: studio@samadkhan.example
+email: studio@taha-decor.example
 address: تهران
 hours: شنبه تا چهارشنبه، ۹ تا ۱۷
-instagram: samadkhan.cabinet
+instagram: taha.decor
 city: تهران
 ---
-ساکا نام کارگاه کابینت صمدخان است. طراحی، ساخت و نصب در یک جا انجام می‌شود.
+طاها دکور طراحی، ساخت و نصب کابینت آشپزخانه و کمد دیواری را در یک کارگاه انجام می‌دهد.

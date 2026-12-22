@@ -8,6 +8,6 @@ watch: A bulky handle undoes a flat door. If fingerprints bother you, choose sup
 cover: /images/styles/modern.jpg
 alt: Modern kitchen with flat white cabinets and an island
 ---
-At SAKA, modern means a flat door, a narrow shadow gap, and using the height of the wall. For many Tehran apartments that line is calmer than heavy moulding, as long as the inside of the cabinet is taken as seriously as the front.
+At Taha Decor, modern means a flat door, a narrow shadow gap, and using the height of the wall. For many Tehran apartments that line is calmer than heavy moulding, as long as the inside of the cabinet is taken as seriously as the front.
 
 A built-in fridge, a spice drawer, and one tall pantry unit usually matter more than a new color.

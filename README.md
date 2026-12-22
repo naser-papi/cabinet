@@ -1,4 +1,4 @@
-# کابینت صمدخان (SAKA)
+# طاها دکور (Taha Decor)
 
 A mobile-first site for a Tehran cabinet workshop. Persian is the default. English lives beside it. Long copy is Markdown. Orders are saved in PostgreSQL.
 
@@ -40,4 +40,4 @@ Phone, address, and hours are in `content/fa/site.md` and `content/en/site.md`. 
 
 ## Orders
 
-`/fa/order` writes a `CabinetOrder` row and shows a reference like `SAKA-7K2Q`. `/fa/studio` lists them after the admin password. It is not linked in the main menu.
+`/fa/order` writes a `CabinetOrder` row and shows a reference like `TAHA-7K2Q`. `/fa/studio` lists them after the admin password. It is not linked in the main menu.

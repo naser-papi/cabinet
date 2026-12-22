@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { BrandLogo } from "@/components/site/brand-logo";
 import { createOrder } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +39,7 @@ export function OrderForm({
         : `Hello, I submitted request ${state.reference}.`;
     return (
       <div className="rounded-[1.5rem] bg-primary px-6 py-8 text-primary-foreground">
-        <p className="font-display text-xs tracking-[0.28em] text-[#e7d3b4]">SAKA</p>
+        <BrandLogo />
         <h2 className="mt-3 text-3xl font-semibold">{dict.order.successTitle}</h2>
         <p className="mt-3 leading-8 text-primary-foreground/80">{dict.order.successBody}</p>
         <p className="mt-6 font-display text-4xl tracking-[0.18em]">{state.reference}</p>

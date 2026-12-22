@@ -1,4 +1,4 @@
-# Deploying SAKA
+# Deploying Taha Decor
 
 This guide deploys the Cabinet site to an Ubuntu VPS that already has Docker, Docker Compose, Caddy, and a separate PostgreSQL Compose project. A push to `main` builds an image, publishes it to GitHub Container Registry, applies Prisma migrations, and restarts only the Next.js container.
 
@@ -80,7 +80,7 @@ Variable:
 
 | Name | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://cabinet.nabz.online` with no trailing slash |
+| `NEXT_PUBLIC_SITE_URL` | `https://taha-decor.ir` with no trailing slash |
 
 `DATABASE_URL` and `ADMIN_PASSWORD` stay in `/srv/apps/cabinet/.env` on the VPS. The workflow does not receive them and does not print them.
 
@@ -162,7 +162,7 @@ Use the template in `.env.production.example`:
 ```bash
 DATABASE_URL="postgresql://cabinetuser:DB_PASSWORD@postgres:5432/cabinet?schema=public"
 ADMIN_PASSWORD="STRONG_RANDOM_PASSWORD"
-NEXT_PUBLIC_SITE_URL="https://cabinet.nabz.online"
+NEXT_PUBLIC_SITE_URL="https://taha-decor.ir"
 NODE_ENV="production"
 ```
 
@@ -238,11 +238,11 @@ To serve `www` as well, uncomment the redirect in `deploy/Caddyfile` and keep `N
 
 ## 14. DNS and HTTPS verification
 
-At your DNS host, create an A record from `cabinet.nabz.online` to the VPS address. After it resolves:
+At your DNS host, create an A record from `taha-decor.ir` to the VPS address. After it resolves:
 
 ```bash
-curl -I https://cabinet.nabz.online/fa
-curl -I https://cabinet.nabz.online/api/health
+curl -I https://taha-decor.ir/fa
+curl -I https://taha-decor.ir/api/health
 ```
 
 Caddy requests the certificate on the first HTTPS visit. The health URL should return `200`. The Persian home page should return `200`.
@@ -271,7 +271,7 @@ docker inspect --format '{{.State.Health.Status}}' "$(docker compose -f /srv/app
 Through Caddy:
 
 ```bash
-curl -fsS https://cabinet.nabz.online/api/health
+curl -fsS https://taha-decor.ir/api/health
 ```
 
 `503` and `{"status":"unavailable"}` mean the process is up and PostgreSQL is not reachable. The body does not include the database URL or a stack trace.
@@ -388,6 +388,6 @@ Host key mismatch. The workflow stops before SSH. Update `VPS_HOST_FINGERPRINT` 
 - Caddy is the only public entry, on 80 and 443.
 - A recent `pg_dump` exists.
 - The last GitHub Actions run is green.
-- `curl -fsS https://cabinet.nabz.online/api/health` returns `{"status":"ok"}`.
+- `curl -fsS https://taha-decor.ir/api/health` returns `{"status":"ok"}`.
 - `/fa` and `/en` both return 200.
 - The order desk at `/fa/studio` rejects a wrong password and accepts the production password.

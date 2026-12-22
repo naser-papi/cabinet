@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/site/brand-logo";
 import { localize, type Dictionary, type Locale } from "@/lib/i18n";
 import type { SiteDoc } from "@/lib/content";
 
@@ -15,7 +16,7 @@ export function Footer({
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-3 md:px-8">
         <div>
-          <p className="font-display text-sm font-semibold tracking-[0.22em] text-brass">{site.mark}</p>
+          <BrandLogo className="h-12" />
           <p className="mt-3 text-2xl">{site.name}</p>
           <p className="mt-3 max-w-xs text-base leading-8 text-muted-foreground">{site.body}</p>
         </div>

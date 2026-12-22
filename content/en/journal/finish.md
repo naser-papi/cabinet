@@ -20,4 +20,4 @@ Membrane suits someone who wants moulding and a cornice without a long paint sch
 
 ## Read the price with the hardware, not only the sheet
 
-Two high-gloss kitchens with the same name and different hinges are different cabinets. In a SAKA quote the sheet, the hardware, and the top are written separately.
+Two high-gloss kitchens with the same name and different hinges are different cabinets. In a Taha Decor quote the sheet, the hardware, and the top are written separately.

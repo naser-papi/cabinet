@@ -4,7 +4,7 @@
 # /etc/caddy/Caddyfile is a file. Edit it; do not cd into it:
 #   sudo nano /etc/caddy/Caddyfile
 
-cabinet.nabz.online {
+taha-decor.ir {
 	encode gzip zstd
 
 	header {
@@ -25,6 +25,6 @@ cabinet.nabz.online {
 # Optional www redirect. Use this instead of the block above when both names
 # should serve the site, and set NEXT_PUBLIC_SITE_URL to the canonical host.
 #
-# www.cabinet.nabz.online {
-# 	redir https://cabinet.nabz.online{uri} permanent
+# www.taha-decor.ir {
+# 	redir https://taha-decor.ir{uri} permanent
 # }

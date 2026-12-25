@@ -1,18 +1,19 @@
 ---
 slug: jordan
-title: Wood and white in Jordan
-style: modern
+order: 3
+title: White and wood wardrobe with a desk
+style: wardrobe
 neighborhood: Jordan
 year: "2024"
 materials:
-  - Wood veneer
   - White doors
-  - Island
-excerpt: A wood carcase beside white doors. The island seats three for breakfast.
-cover: /images/projects/jordan.jpg
-alt: White and wood kitchen with an island and four stools
+  - Wood-grain carcase and shelves
+  - Desk and drawers
+excerpt: A white wardrobe to the ceiling, open wood shelves, and a desk by the window.
+cover: /images/projects/jordan-unit.jpg
+alt: White and wood wardrobe and desk beside a window
 featured: true
 ---
-The client wanted both a reflective surface and the warmth of timber. We did not force one material to do both. Wall doors stayed white. The island and one tall unit took the veneer.
+The wall by the window needed both clothes storage and a desk for daily work. White cabinets run to the ceiling, and the open wood shelves in the middle keep books and everyday things in view.
 
-The light under the wall cabinets was in the drawing, not a wire added after installation.
+The desk sits inside the same carcase, with a drawer on each side. Window light falls on the top, so the ceiling light does not have to stay on all day.

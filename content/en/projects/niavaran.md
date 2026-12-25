@@ -1,18 +1,19 @@
 ---
 slug: niavaran
-title: Dark kitchen in Niavaran
-style: classic
-neighborhood: Niavaran
-year: "2023"
+order: 7
+title: White kitchen with a dark stone top
+style: modern
+neighborhood: ""
+year: "2025"
 materials:
-  - Dark base cabinets
-  - Wood top
-  - Apron sink
-excerpt: A dark base, a wood top, and a window that puts light on the dishes.
-cover: /images/projects/niavaran.jpg
-alt: Kitchen with dark cabinets, a wood counter, and a window
+  - Flat white doors
+  - Dark stone top
+  - Built-in hob
+excerpt: Flat white doors to the ceiling, a dark stone top, a built-in hob, and open niches.
+cover: /images/projects/white-run.jpg
+alt: White kitchen with a dark stone top, a built-in hob, and cabinets to the ceiling
 featured: true
 ---
-The room had a good window and a light tiled wall. Darkening everything would have eaten the daylight. Only the base cabinets went dark, so the wood top could sit on them and the wall could stay bright.
+The walls are covered with flat white doors that run to the ceiling. There are no handles on the face, so the cabinet line stays even.
 
-A wood top beside a sink needs oil. We said that before it was built, not after the first mark.
+The dark stone top sits beside the hob. Opposite, two open niches with drawers below hold the things used every day.

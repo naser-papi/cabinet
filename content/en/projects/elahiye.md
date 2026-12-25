@@ -1,5 +1,6 @@
 ---
 slug: elahiye
+order: 1
 title: Chahardangeh
 style: highgloss
 styleLabel: High-gloss

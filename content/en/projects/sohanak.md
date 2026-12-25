@@ -1,5 +1,6 @@
 ---
 slug: sohanak
+order: 5
 title: Grey kitchen in Sohanak
 style: modern
 neighborhood: Sohanak

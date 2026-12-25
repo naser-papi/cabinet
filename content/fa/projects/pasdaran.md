@@ -1,5 +1,6 @@
 ---
 slug: pasdaran
+order: 6
 title: کمد اتاق پاسداران
 style: wardrobe
 neighborhood: پاسداران

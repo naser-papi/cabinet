@@ -1,18 +1,19 @@
 ---
 slug: vanak
-title: Quiet white in Vanak
-style: highgloss
-neighborhood: Vanak
+order: 8
+title: Grey wardrobe with a mirror and a desk
+style: wardrobe
+neighborhood: ""
 year: "2025"
 materials:
-  - White high-gloss
-  - Pale top
-  - A few open shelves
-excerpt: For a kitchen that needs to feel larger than its floor area.
-cover: /images/projects/vanak.jpg
-alt: Small white kitchen with the hob on the island
-featured: false
+  - Mirror door
+  - Open shelves
+  - Desk and drawers
+excerpt: A grey wardrobe with a mirror door, open shelves, a desk, and drawers.
+cover: /images/projects/grey-desk.jpg
+alt: Grey wardrobe with a mirror door, open shelves, and a desk
+featured: true
 ---
-The area was tight and one wall was almost closed. A light reflective door reduced the shadow of handles and sent the window light back into the room.
+This unit is both clothes storage and a work desk. The grey wardrobe with the mirror door runs tall, and the open shelf column beside it keeps everyday things from staying behind a door.
 
-We kept open shelves to two. More than that, in a small kitchen, becomes permanent clutter.
+The desk sits under the wall shelf, with room for a laptop and drawers beside it. The low seat tucks under the top, so the work surface stays clear for daily use.

@@ -1,5 +1,6 @@
 ---
 slug: sohanak
+order: 5
 title: آشپزخانهٔ طوسی سوهانک
 style: modern
 neighborhood: سوهانک

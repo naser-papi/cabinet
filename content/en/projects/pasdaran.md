@@ -1,5 +1,6 @@
 ---
 slug: pasdaran
+order: 6
 title: Bedroom wardrobe in Pasdaran
 style: wardrobe
 neighborhood: Pasdaran

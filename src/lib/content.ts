@@ -46,6 +46,7 @@ export type StyleDoc = {
 export type ProjectDoc = {
   slug: string;
   title: string;
+  order: number;
   style: string;
   styleLabel: string;
   neighborhood: string;
@@ -199,6 +200,7 @@ export function getProjects(locale: string): ProjectDoc[] {
     .map(({ data, body, slug }) => ({
       slug,
       title: text(data.title),
+      order: number(data.order),
       style: text(data.style),
       styleLabel: text(data.styleLabel),
       neighborhood: text(data.neighborhood),
@@ -210,7 +212,7 @@ export function getProjects(locale: string): ProjectDoc[] {
       featured: flag(data.featured),
       body,
     }))
-    .sort((a, b) => Number(b.featured) - Number(a.featured));
+    .sort((a, b) => a.order - b.order || Number(b.featured) - Number(a.featured));
 }
 
 export function getProject(locale: string, slug: string) {

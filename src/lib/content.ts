@@ -47,6 +47,7 @@ export type ProjectDoc = {
   slug: string;
   title: string;
   style: string;
+  styleLabel: string;
   neighborhood: string;
   year: string;
   materials: string[];
@@ -199,6 +200,7 @@ export function getProjects(locale: string): ProjectDoc[] {
       slug,
       title: text(data.title),
       style: text(data.style),
+      styleLabel: text(data.styleLabel),
       neighborhood: text(data.neighborhood),
       year: text(data.year),
       materials: strings(data.materials),

@@ -135,7 +135,7 @@ export default async function HomePage({
                   sizes={index === 0 ? "(min-width: 768px) 70vw, 100vw" : "(min-width: 768px) 35vw, 100vw"}
                 />
                 <div className="mt-4 flex items-center justify-between gap-3">
-                  <Badge>{styleName.get(project.style)}</Badge>
+                  <Badge>{project.styleLabel || styleName.get(project.style)}</Badge>
                   <span className="text-sm text-muted-foreground">{project.neighborhood}</span>
                 </div>
                 <h3 className="mt-2 text-3xl group-hover:text-brass">

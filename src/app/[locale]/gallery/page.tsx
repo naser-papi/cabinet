@@ -30,7 +30,7 @@ export default async function GalleryPage({
     title: project.title,
     excerpt: project.excerpt,
     style: project.style,
-    styleTitle: names.get(project.style) ?? project.style,
+    styleTitle: project.styleLabel || names.get(project.style) || project.style,
     neighborhood: project.neighborhood,
     cover: project.cover,
     alt: project.alt,

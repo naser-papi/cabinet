@@ -91,6 +91,14 @@ export type NoteDoc = {
   body: string;
 };
 
+export type WorkshopSlide = {
+  slug: string;
+  order: number;
+  image: string;
+  alt: string;
+  caption: string;
+};
+
 function text(value: unknown, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
@@ -267,4 +275,16 @@ export function getNotes(locale: string): NoteDoc[] {
     place: text(data.place),
     body,
   }));
+}
+
+export function getWorkshopSlides(locale: string): WorkshopSlide[] {
+  return readCollection(assertLocale(locale), "workshop")
+    .map(({ data, body, slug }) => ({
+      slug,
+      order: number(data.order),
+      image: text(data.image),
+      alt: text(data.alt),
+      caption: body,
+    }))
+    .sort((a, b) => a.order - b.order);
 }

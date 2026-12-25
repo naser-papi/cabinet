@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
-import { Frame, PageIntro } from "@/components/site/blocks";
+import { Frame, PageIntro, SectionHeading } from "@/components/site/blocks";
+import { ImageCarousel } from "@/components/site/image-carousel";
 import { Markdown } from "@/components/site/markdown";
-import { getPage, getSteps } from "@/lib/content";
-import { getDictionary, isLocale, localize } from "@/lib/i18n";
+import { getPage, getSteps, getWorkshopSlides } from "@/lib/content";
+import { direction, getDictionary, isLocale, localize } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({
@@ -28,6 +29,7 @@ export default async function ProcessPage({
   const dictionary = getDictionary(locale);
   const page = getPage(locale, "process");
   const steps = getSteps(locale);
+  const slides = getWorkshopSlides(locale);
 
   return (
     <article className="pb-20">
@@ -46,6 +48,22 @@ export default async function ProcessPage({
             </li>
           ))}
         </ol>
+        <section className="mt-16">
+          <SectionHeading title={dictionary.sections.workshop} lede={dictionary.sections.workshopLede} />
+          <div className="mt-8">
+            <ImageCarousel
+              slides={slides.map((slide) => ({
+                src: slide.image,
+                alt: slide.alt,
+                caption: slide.caption,
+              }))}
+              label={dictionary.carousel.label}
+              previousLabel={dictionary.carousel.previous}
+              nextLabel={dictionary.carousel.next}
+              dir={direction(locale)}
+            />
+          </div>
+        </section>
         <div className="mx-auto mt-12 max-w-3xl">
           <Markdown source={page.body} />
           <Link href={localize(locale, "order")} className={cn(buttonVariants({ size: "lg" }), "mt-8")}>

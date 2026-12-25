@@ -33,7 +33,14 @@
     "allJournal": "All notes",
     "faq": "Common questions",
     "notes": "From clients",
-    "read": "Read"
+    "read": "Read",
+    "workshop": "Inside the workshop",
+    "workshopLede": "Measuring, cutting, assembly, and finishing happen in this workshop."
+  },
+  "carousel": {
+    "label": "Photo gallery",
+    "previous": "Previous photo",
+    "next": "Next photo"
   },
   "gallery": {
     "title": "Work",

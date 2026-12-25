@@ -9,5 +9,7 @@ address: Tehran
 hours: Saturday to Wednesday, 9 to 17
 instagram: taha.decor
 city: Tehran
+lat: 35.57247
+lng: 51.31465
 ---
 Taha Decor designs, builds, and installs kitchens and wardrobes in one workshop.

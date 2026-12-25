@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
-import { PageIntro } from "@/components/site/blocks";
+import { PageIntro, SectionHeading } from "@/components/site/blocks";
 import { Markdown } from "@/components/site/markdown";
+import { WorkshopMap } from "@/components/site/workshop-map";
 import { getPage, getSite } from "@/lib/content";
 import { getDictionary, isLocale, localize } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -28,10 +29,14 @@ export default async function ContactPage({
   const dictionary = getDictionary(locale);
   const page = getPage(locale, "contact");
   const site = getSite(locale);
+  const mapsHref =
+    site.lat && site.lng
+      ? `https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lng}`
+      : "";
   const rows = [
     [dictionary.contact.phone, site.phoneDisplay, `tel:${site.phone}`],
     [dictionary.contact.email, site.email, `mailto:${site.email}`],
-    [dictionary.contact.address, site.address, ""],
+    [dictionary.contact.address, site.address, mapsHref],
     [dictionary.contact.hours, site.hours, ""],
     [dictionary.contact.instagram, site.instagram, `https://instagram.com/${site.instagram}`],
   ] as const;
@@ -46,7 +51,11 @@ export default async function ContactPage({
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="mt-1 text-lg">
                 {href ? (
-                  <a href={href} className="hover:text-brass">
+                  <a
+                    href={href}
+                    className="hover:text-brass"
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                  >
                     {value}
                   </a>
                 ) : (
@@ -64,6 +73,20 @@ export default async function ContactPage({
           </Link>
         </div>
       </div>
+      {site.lat && site.lng ? (
+        <section className="mx-auto mt-16 max-w-6xl px-5 md:px-8">
+          <SectionHeading title={dictionary.contact.map} lede={dictionary.contact.mapLede} />
+          <div className="mt-8">
+            <WorkshopMap
+              lat={site.lat}
+              lng={site.lng}
+              locale={locale}
+              title={dictionary.contact.mapTitle}
+              openLabel={dictionary.contact.openMap}
+            />
+          </div>
+        </section>
+      ) : null}
     </article>
   );
 }

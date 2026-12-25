@@ -14,6 +14,8 @@ export type SiteDoc = {
   hours: string;
   instagram: string;
   city: string;
+  lat: number;
+  lng: number;
   body: string;
 };
 
@@ -163,6 +165,8 @@ export function getSite(locale: string): SiteDoc {
     hours: text(parsed.data.hours),
     instagram: text(parsed.data.instagram),
     city: text(parsed.data.city),
+    lat: number(parsed.data.lat),
+    lng: number(parsed.data.lng),
     body: parsed.content.trim(),
   };
 }

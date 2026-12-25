@@ -136,7 +136,11 @@
     "address": "Address",
     "hours": "Workshop hours",
     "instagram": "Instagram",
-    "visit": "Visits are by appointment."
+    "visit": "Visits are by appointment.",
+    "map": "Workshop location",
+    "mapLede": "The pin marks the workshop. Please arrange a visit before you come.",
+    "mapTitle": "Map of the Taha Decor workshop",
+    "openMap": "Open in Google Maps"
   },
   "footer": {
     "rights": "All rights reserved, Taha Decor.",

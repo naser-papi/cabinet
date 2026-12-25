@@ -55,6 +55,9 @@ export default async function LocaleLayout({
     email: site.email,
     address: site.address,
     areaServed: site.city,
+    ...(site.lat && site.lng
+      ? { geo: { "@type": "GeoCoordinates", latitude: site.lat, longitude: site.lng } }
+      : {}),
   };
 
   return (
